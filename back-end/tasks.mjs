@@ -106,6 +106,17 @@ export function deleteTaskById(req, res, id) {
   res.end(`DELETE a task by ${id} \\n`);
 }
 
+export function taskPopulate(req, res, id) {
+  Array(3).fill(null).forEach(task => {
+    // cannot remember how to get body out of raw nodejs call... reading docs. avoiding AI
+    lastId++; // so error prone
+    // TODO: flush out
+    taskActivity.set(lastId, { title: 'test', completed: false });
+    // no like the magic strings
+    logActivity(lastId, 'person-id', 'created task -debug' );
+  })
+}
+
 export function taskDebug(req, res, id) {
   console.log(' >>> NAZ: taskMap', taskMap.entries());
   console.log(' >>> NAZ: taskActivity', taskActivity.entries());

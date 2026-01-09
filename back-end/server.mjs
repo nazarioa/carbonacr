@@ -7,7 +7,7 @@ import {
   getTaskById,
   getTaskStatus,
   postTasks,
-  putTaskAsComplete, taskDebug
+  putTaskAsComplete, taskDebug, taskPopulate
 } from './tasks.mjs';
 
 const server = createServer((req, res) => {
@@ -15,6 +15,11 @@ const server = createServer((req, res) => {
   // Long time since I have done RAW node.js (and not express or deno) remembering how to do some basic stuff.
   if (pathParts[1] === 'tasks') {
     const id = Number.isInteger(+pathParts[2]) ? pathParts[2] : null;
+    
+    if (req.method === 'GET' && pathParts[2] === 'debug') return taskDebug(req, res, id ?? 0);
+
+    if (req.method === 'POST' && pathParts[2] === 'debug-populate') return taskPopulate(req, res, id ?? 0);
+
     if (req.method === 'GET' && !id) return getAllTasks(req, res);
 
     if (req.method === 'POST') return postTasks(req, res);
@@ -28,8 +33,6 @@ const server = createServer((req, res) => {
     if (req.method === 'PUT' && id) return putTaskAsComplete(req, res, id);
 
     if (req.method === 'DELETE' && id) return deleteTaskById(req, res, id);
-
-    if (req.method === 'GET' && pathParts[2] === 'debug') return taskDebug(req, res, id ?? 0);
   }
 
   res.writeHead(404, { 'Content-Type': 'text/plain' });

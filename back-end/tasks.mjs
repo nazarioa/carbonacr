@@ -115,9 +115,12 @@ export function taskPopulate(req, res, id) {
     // no like the magic strings
     logActivity(lastId, 'person-id', 'created task -debug' );
   })
+
+  res.end(`DEBUG populated`);
 }
 
 export function taskDebug(req, res, id) {
   console.log(' >>> NAZ: taskMap', taskMap.entries());
   console.log(' >>> NAZ: taskActivity', taskActivity.entries());
+  res.end(`DEBUG taskDebug`);
 }

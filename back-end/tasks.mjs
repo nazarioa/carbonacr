@@ -32,6 +32,7 @@ const logActivity = (id, who, what) => {
   let activityEntry = [];
   if (taskActivity.has(id)) {
     activityEntry = taskActivity.get(id);
+    console.log(' >>> NAZ: activityEntry', activityEntry);
     activityEntry.push(`${Date.now()} : ${who} - ${what}`);
   } else {
     activityEntry = [`${Date.now()} : ${who} - ${what}`];
@@ -49,6 +50,12 @@ export function getAllTasks(req, res) {
   res.end(formatted);
 }
 export function postTasks(req, res) {
+
+  const test = req.read();
+  const test2 = req.body;
+  console.log(' >>> NAZ: 1', test);
+  console.log(' >>> NAZ: 2', test2);
+
   // cannot remember how to get body out of raw nodejs call... reading docs. avoiding AI
   lastId++; // so error prone
   // TODO: flush out
@@ -124,3 +131,13 @@ export function taskDebug(req, res, id) {
   console.log(' >>> NAZ: taskActivity', taskActivity.entries());
   res.end(`DEBUG taskDebug`);
 }
+
+
+/*
+  res.statusCode = 200;
+res.setHeader('Content-Type', 'text/plain');
+res.end('Hello, World!\n');
+
+res.type('json')             // => 'application/json'
+res.type('application/json') // => 'application/json'
+*/

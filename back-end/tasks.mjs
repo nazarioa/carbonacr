@@ -36,7 +36,7 @@ const logActivity = (id, who, what) => {
   } else {
     activityEntry = [`${Date.now()} : ${who} - ${what}`];
   }
-  taskActivity.set(id,activityEntry);
+  taskActivity.set(id, activityEntry);
 }
 
 /**
@@ -52,7 +52,7 @@ export function postTasks(req, res) {
   // cannot remember how to get body out of raw nodejs call... reading docs. avoiding AI
   lastId++; // so error prone
   // TODO: flush out
-  taskActivity.set(lastId, { title: 'test', completed: false });
+  taskMap.set(lastId, { title: 'test', completed: false });
   // no like the magic strings
   logActivity(lastId, 'person-id', 'created task' );
   res.end('POST a task!\n');
@@ -91,7 +91,7 @@ export function putTaskAsComplete(req, res, id) {
   if (taskActivity.has(id)) {
     const task = taskActivity.get(id);
     task.completed = true;
-    taskActivity.set(id, task);
+    taskMap.set(id, task);
     logActivity(id, 'person-id', 'mark completed' );
     res.end(`PUT a task by ${id} \\n`);
   } else {
@@ -100,7 +100,7 @@ export function putTaskAsComplete(req, res, id) {
 }
 export function deleteTaskById(req, res, id) {
   if (taskActivity.has(id)) {
-    taskActivity.delete(id);
+    taskMap.delete(id);
     logActivity(id, 'person-id', 'deleted task' );
   }
   res.end(`DELETE a task by ${id} \\n`);
@@ -111,7 +111,7 @@ export function taskPopulate(req, res, id) {
     // cannot remember how to get body out of raw nodejs call... reading docs. avoiding AI
     lastId++; // so error prone
     // TODO: flush out
-    taskActivity.set(lastId, { title: 'test', completed: false });
+    taskMap.set(lastId, { title: 'test', completed: false });
     // no like the magic strings
     logActivity(lastId, 'person-id', 'created task -debug' );
   })

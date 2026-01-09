@@ -7,7 +7,7 @@ import {
   getTaskById,
   getTaskStatus,
   postTasks,
-  putTaskAsComplete
+  putTaskAsComplete, taskDebug
 } from './tasks.mjs';
 
 const server = createServer((req, res) => {
@@ -28,6 +28,8 @@ const server = createServer((req, res) => {
     if (req.method === 'PUT' && id) return putTaskAsComplete(req, res, id);
 
     if (req.method === 'DELETE' && id) return deleteTaskById(req, res, id);
+
+    if (req.method === 'GET' && pathParts[2] === 'debug') return taskDebug(req, res, id ?? 0);
   }
 
   res.writeHead(404, { 'Content-Type': 'text/plain' });

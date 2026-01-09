@@ -105,3 +105,8 @@ export function deleteTaskById(req, res, id) {
   }
   res.end(`DELETE a task by ${id} \\n`);
 }
+
+export function taskDebug(req, res, id) {
+  console.log(' >>> NAZ: taskMap', taskMap.entries());
+  console.log(' >>> NAZ: taskActivity', taskActivity.entries());
+}

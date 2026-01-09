@@ -9,39 +9,28 @@ import {
   postTasks,
   putTaskAsComplete, taskDebug, taskPopulate
 } from './tasks.mjs';
+import express from 'express';
 
-const server = createServer((req, res) => {
-  const pathParts = req.url.split('/');
-  // Long time since I have done RAW node.js (and not express or deno) remembering how to do some basic stuff.
-  if (pathParts[1] === 'tasks') {
-    const id = Number.isInteger(+pathParts[2]) ? pathParts[2] : null;
+const app = express();
+const port = 3001;
 
-    if (req.method === 'GET' && pathParts[2] === 'debug') return taskDebug(req, res, id ?? 0);
+app.use(express.json());
 
-    if (req.method === 'POST' && pathParts[2] === 'debug-populate') return taskPopulate(req, res, id ?? 0);
+app.get('/tasks/', (req, res, next) => getAllTasks(req, res, next));
+app.get('/tasks/:taskId', (req, res, next) => getTaskById(req, res, next));
+app.get('/tasks/:taskId/status', (req, res, next) => getTaskStatus(req, res, next));
+app.get('/tasks/:taskId/activity', (req, res, next) => getTaskActivityById(req, res, next));
 
-    if (req.method === 'GET' && !id) return getAllTasks(req, res);
+app.post('/tasks/', (req, res, next) => postTasks(req, res, next));
 
-    if (req.method === 'POST') return postTasks(req, res);
+app.put('/tasks/:taskId', (req, res, next) => putTaskAsComplete(req, res, next));
 
-    if (req.method === 'GET' && id) return getTaskById(req, res, id);
+app.delete('/tasks/:taskId', (req, res, next) => deleteTaskById(req, res, next));
 
-    if (req.method === 'GET' && pathParts[2] === 'status') return getTaskStatus(req, res);
-
-    if (req.method === 'GET' && id && pathParts[3] === 'activity') return getTaskActivityById(req, res, id);
-
-    if (req.method === 'PUT' && id) return putTaskAsComplete(req, res, id);
-
-    if (req.method === 'DELETE' && id) return deleteTaskById(req, res, id);
-  }
-
-  res.writeHead(404, { 'Content-Type': 'text/plain' });
-  res.end('Not sure what you are asking for!\n');
-});
+app.get('/tasks/debug/', (req, res, next) => taskDebug(req, res, next));
+app.post('/tasks/debug/populate/', (req, res, next) => taskPopulate(req, res, next));
 
 // starts a simple http server locally on port 3000
-server.listen(3001, '127.0.0.1', () => {
-  console.log('Listening on 127.0.0.1:3001');
+app.listen(port, () => {
+  console.log(`Example app listening on port ${port}`);
 });
-
-// run with `node server.mjs`

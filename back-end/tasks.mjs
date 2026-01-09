@@ -14,9 +14,9 @@ const taskMap = new Map();
 // key is id
 // value is an array
 
-const taskActivity = new Map()
+const taskActivity = new Map();
 
-const formatTask = (id, e) =>( {...e, id});
+const formatTask = (id, e) => ({...e, id});
 
 // does this work for ID (otehrise use UUID) or a real database...
 
@@ -24,120 +24,182 @@ let lastId = 1;
 
 /**
  * function to keep an activity log...
- * @param id
+ * @param taskId
  * @param who
  * @param what
  */
-const logActivity = (id, who, what) => {
+const logActivity = (taskId, who, what) => {
   let activityEntry = [];
-  if (taskActivity.has(id)) {
-    activityEntry = taskActivity.get(id);
-    console.log(' >>> NAZ: activityEntry', activityEntry);
+  if (taskActivity.has(+taskId)) {
+    activityEntry = taskActivity.get(+taskId);
     activityEntry.push(`${Date.now()} : ${who} - ${what}`);
   } else {
     activityEntry = [`${Date.now()} : ${who} - ${what}`];
   }
-  taskActivity.set(id, activityEntry);
-}
+  taskActivity.set(taskId, activityEntry);
+};
 
 /**
  * Returns an array of tasks
  * @param req
  * @param res
+
+ /**
  */
-export function getAllTasks(req, res) {
-  const formatted = Array.from(taskMap.entries()).map(formatTask);
-  res.end(formatted);
+export function getAllTasks (req, res, next) {
+  const formatted = Array.from(taskMap.entries()).map((k) => formatTask(k[0], k[1]));
+  return res.json({
+    tasks: formatted
+  });
+
 }
-export function postTasks(req, res) {
 
-  const test = req.read();
-  const test2 = req.body;
-  console.log(' >>> NAZ: 1', test);
-  console.log(' >>> NAZ: 2', test2);
+/**
+ *
+ * @param req
+ * @param res
+ */
+export function postTasks (req, res, next) {
+  const title = req.body.completed;
+  const completed = req.body.title;
+  if (!title) {
+    res.status(405);
+  }
 
-  // cannot remember how to get body out of raw nodejs call... reading docs. avoiding AI
   lastId++; // so error prone
   // TODO: flush out
-  taskMap.set(lastId, { title: 'test', completed: false });
+  taskMap.set(+lastId, {title, completed: completed ?? false});
   // no like the magic strings
-  logActivity(lastId, 'person-id', 'created task' );
-  res.end('POST a task!\n');
+  logActivity(lastId, 'person-id', 'created task');
+  return res.json({taskId: lastId});
 }
-export function getTaskById(req, res, id) {
-  const task = taskMap.get(id);
 
+/**
+ *
+ * @param req
+ * @param res
+ */
+export function getTaskById (req, res, next) {
+  const taskId = req.params.taskId;
+  if (!taskId) {
+    return res.status(405).send();
+  }
+
+  const task = taskMap.get(+taskId)
   if (task) {
-    res.end(formatTask(id, task));
-    // TODO: flush out the vlaues
-    logActivity(id, 'person-id', 'viewed full task' );
+    logActivity(taskId, 'person-id', 'viewed full task');
+    return res.json({task: formatTask(taskId, task)});
+    // TODO: flush out the values
   } else {
-    res.status(404).end();
+    return res.status(404).send();
   }
 }
-export function getTaskStatus(req, res) {
-  const task = taskMap.get(id);
+
+/**
+ *
+ * @param req
+ * @param res
+ */
+export function getTaskStatus (req, res, next) {
+  const taskId = req.params.taskId;
+  if (!taskId) {
+    return res.status(405).send();
+  }
+
+  const task = taskMap.get(+taskId);
   if (task) {
-    // TODO: flush out the vlaues
-    logActivity(id, 'person-id', 'viewed task status' );
-    res.end(task.status);
+    // TODO: flush out the values
+    logActivity(taskId, 'person-id', 'viewed task status');
+    return res.json({status: task.status, taskId});
   } else {
-    res.status(404).end();
+    return res.status(404).send();
   }
 }
-export function getTaskActivityById(req, res, id) {
-  const activity = taskActivity.get(id);
+
+/**
+ *
+ * @param req
+ * @param res
+ */
+export function getTaskActivityById (req, res, next) {
+  const taskId = req.params.taskId;
+  if (!taskId) {
+    return res.status(405).send();
+  }
+
+  const activity = taskActivity.get(+taskId);
   if (activity) {
-    logActivity(id, 'person-id', 'viewed task activity' );
-    res.end(activity);
+    logActivity(taskId, 'person-id', 'viewed task activity');
+    return res.json({activity, taskId});
   } else {
-    res.status(404).end();
+    return res.status(404).send();
   }
-}
-export function putTaskAsComplete(req, res, id) {
-  if (taskActivity.has(id)) {
-    const task = taskActivity.get(id);
-    task.completed = true;
-    taskMap.set(id, task);
-    logActivity(id, 'person-id', 'mark completed' );
-    res.end(`PUT a task by ${id} \\n`);
-  } else {
-    res.state(404).end();
-  }
-}
-export function deleteTaskById(req, res, id) {
-  if (taskActivity.has(id)) {
-    taskMap.delete(id);
-    logActivity(id, 'person-id', 'deleted task' );
-  }
-  res.end(`DELETE a task by ${id} \\n`);
 }
 
-export function taskPopulate(req, res, id) {
+/**
+ *
+ * @param req
+ * @param res
+ */
+export function putTaskAsComplete (req, res, next) {
+  const taskId = req.params.taskId;
+  if (!taskId) {
+    return res.status(405).send();
+  }
+
+  const task = taskMap.get(+taskId);
+  if (task) {
+    task.completed = true;
+    taskMap.set(+taskId, task);
+    logActivity(taskId, 'person-id', 'mark completed');
+    return res.status(204).send();
+  } else {
+    return res.state(404).send();
+  }
+}
+
+/**
+ *
+ * @param req
+ * @param res
+ */
+export function deleteTaskById (req, res, next) {
+  const taskId = req.params.taskId;
+  if (!taskId) {
+    return res.status(405).send();
+  }
+
+  if (taskActivity.has(+taskId)) {
+    taskMap.delete(+taskId);
+    logActivity(taskId, 'person-id', 'deleted task');
+  }
+  return res.status(204).send();
+}
+
+/**
+ *
+ * @param req
+ * @param res
+ */
+export function taskPopulate (req, res, next) {
   Array(3).fill(null).forEach(task => {
-    // cannot remember how to get body out of raw nodejs call... reading docs. avoiding AI
     lastId++; // so error prone
     // TODO: flush out
-    taskMap.set(lastId, { title: 'test', completed: false });
+    taskMap.set(+lastId, {title: 'test', completed: false});
     // no like the magic strings
-    logActivity(lastId, 'person-id', 'created task -debug' );
-  })
+    logActivity(lastId, 'person-id', 'created task -debug');
+  });
 
-  res.end(`DEBUG populated`);
+  return res.json({message: `DEBUG populated`});
 }
 
-export function taskDebug(req, res, id) {
+/**
+ *
+ * @param req
+ * @param res
+ */
+export function taskDebug (req, res, next) {
   console.log(' >>> NAZ: taskMap', taskMap.entries());
   console.log(' >>> NAZ: taskActivity', taskActivity.entries());
-  res.end(`DEBUG taskDebug`);
+  return res.json({message: `DEBUG taskDebug`});
 }
-
-
-/*
-  res.statusCode = 200;
-res.setHeader('Content-Type', 'text/plain');
-res.end('Hello, World!\n');
-
-res.type('json')             // => 'application/json'
-res.type('application/json') // => 'application/json'
-*/

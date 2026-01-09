@@ -1,5 +1,6 @@
 "use client";
 import { Task } from '~/Task';
+import { AddTaskForm } from '~/AddTaskForm';
 import { useData } from '~/useData';
 
 interface Task {
@@ -21,6 +22,7 @@ export function Welcome() {
 
   return (
     <main>
+      <AddTaskForm/>
       <div>
         {!isLoading && !error && tasks?.length > 0 ? (
           <ul>

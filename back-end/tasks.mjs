@@ -16,7 +16,7 @@ const taskMap = new Map();
 
 const taskActivity = new Map();
 
-const formatTask = (id, e) => ({...e, id});
+const formatTask = (id, e) => ({...e, id: +id});
 
 // does this work for ID (otehrise use UUID) or a real database...
 
@@ -31,7 +31,7 @@ let lastId = 1;
 const logActivity = (taskId, who, what) => {
   let activityEntry = [];
   if (taskActivity.has(+taskId)) {
-    activityEntry = taskActivity.get(+taskId);
+    activityEntry = taskActivity.get(taskId);
     activityEntry.push(`${Date.now()} : ${who} - ${what}`);
   } else {
     activityEntry = [`${Date.now()} : ${who} - ${what}`];
@@ -80,12 +80,12 @@ export function postTasks (req, res, next) {
  * @param res
  */
 export function getTaskById (req, res, next) {
-  const taskId = req.params.taskId;
+  const taskId = +req.params.taskId;
   if (!taskId) {
     return res.status(405).send();
   }
 
-  const task = taskMap.get(+taskId)
+  const task = taskMap.get(taskId)
   if (task) {
     logActivity(taskId, 'person-id', 'viewed full task');
     return res.json({task: formatTask(taskId, task)});
@@ -101,12 +101,12 @@ export function getTaskById (req, res, next) {
  * @param res
  */
 export function getTaskStatus (req, res, next) {
-  const taskId = req.params.taskId;
+  const taskId = +req.params.taskId;
   if (!taskId) {
     return res.status(405).send();
   }
 
-  const task = taskMap.get(+taskId);
+  const task = taskMap.get(taskId);
   if (task) {
     // TODO: flush out the values
     logActivity(taskId, 'person-id', 'viewed task status');
@@ -122,12 +122,12 @@ export function getTaskStatus (req, res, next) {
  * @param res
  */
 export function getTaskActivityById (req, res, next) {
-  const taskId = req.params.taskId;
+  const taskId = +req.params.taskId;
   if (!taskId) {
     return res.status(405).send();
   }
 
-  const activity = taskActivity.get(+taskId);
+  const activity = taskActivity.get(taskId);
   if (activity) {
     logActivity(taskId, 'person-id', 'viewed task activity');
     return res.json({activity, taskId});
@@ -142,12 +142,12 @@ export function getTaskActivityById (req, res, next) {
  * @param res
  */
 export function putTaskAsComplete (req, res, next) {
-  const taskId = req.params.taskId;
+  const taskId = +req.params.taskId;
   if (!taskId) {
     return res.status(405).send();
   }
 
-  const task = taskMap.get(+taskId);
+  const task = taskMap.get(taskId);
   if (task) {
     task.completed = true;
     taskMap.set(+taskId, task);
@@ -164,7 +164,7 @@ export function putTaskAsComplete (req, res, next) {
  * @param res
  */
 export function deleteTaskById (req, res, next) {
-  const taskId = req.params.taskId;
+  const taskId = +req.params.taskId;
   if (!taskId) {
     return res.status(405).send();
   }

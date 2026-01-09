@@ -29,13 +29,13 @@ let lastId = 1;
  * @param what
  */
 const logActivity = (id, who, what) => {
-  let activityEntry;
+  let activityEntry = [];
   if (taskActivity.has(id)) {
     activityEntry = taskActivity.get(id);
+    activityEntry.push(`${Date.now()} : ${who} - ${what}`);
   } else {
     activityEntry = [`${Date.now()} : ${who} - ${what}`];
   }
-  activityEntry.push(`${Date.now()} : ${who} - ${what}`);
   taskActivity.set(id,activityEntry);
 }
 

@@ -6,7 +6,6 @@
     "dev": "node server.mjs"
   },
   "dependencies": {
-  },
-  "devDependencies": {
+    "express": "^5.2.1"
   }
 }

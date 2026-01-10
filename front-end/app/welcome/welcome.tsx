@@ -2,16 +2,11 @@
 import { Task } from '~/Task';
 import { AddTaskForm } from '~/AddTaskForm';
 import { useData } from '~/useData';
-
-interface Task {
-  id: number,
-  title: string
-  completed: boolean
-}
+import type { DataTask } from '~/types';
 
 export function Welcome() {
 
-  const {data, isLoading, error} = useData<{ tasks: Array<Task> | null }>({
+  const {data, isLoading, error} = useData<{ tasks: Array<DataTask> | null }>({
     url: 'http://127.0.0.1:3001/tasks',
     method: 'GET'
   })
